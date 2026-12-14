@@ -7,11 +7,11 @@ This repository contains test beam data analysis software developed and maintain
 
 | Beam Test | Facility | Date | Maintainer |
 |---|---|---|---|
-| [CERN2407](./CERN2407) | CERN PS T10 | July 2024 | jbok |
-| [KEK2503](./KEK2503/) | KEK PF-AR TBL | March 2025 | jbok |
-| [CERN2507](./CERN2507/) | CERN PS T10 | July 2025 | jbae |
-| [CERN2608](./CERN2608/) | CERM PS T09 | August 2026 | jryu,bgseo |
-
+| [2407CERN](./2407CERN) | CERN PS T10 | July 2024 | jbok |
+| [2503KEK](./2503KEK/) | KEK PF-AR TBL | March 2025 | jbok |
+| [2507CERN](./2507CERN/) | CERN PS T10 | July 2025 | jbae |
+| [2605KEK](./2605KEK/) | KEK PF-AR TBL | May 2026 | jbok |
+| [2608CERN](./2608KEK/) | CERM PS T09 | August 2026 | jryu,bgseo |
 
 ## Repository Structure
 
