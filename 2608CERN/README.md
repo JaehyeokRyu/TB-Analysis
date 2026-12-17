@@ -13,4 +13,4 @@ cd 2608CERN/BICDAQ
 root -l -b -q 'RunAnalysis.C("/path/to/event-built","results")'
 ```
 
-The [English guide](BICDAQ/README.en.md) and [Korean guide](BICDAQ/README.md) list the required runs, dated channel maps, and steps for reproducing the calibration, energy scans, and figures. For beam-test data access, see [Raw data files](../README.md#raw-data-files).
+The [English guide](BICDAQ/README.en.md) and [Korean guide](BICDAQ/README.md) cover the run lists, dated channel maps, Gaussian and Crystal Ball fit options, and the standalone Bulk peak NPe macros. For beam-test data access, see [Raw data files](../README.md#raw-data-files).

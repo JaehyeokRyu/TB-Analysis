@@ -2,7 +2,9 @@
 
 [한국어](README.md) · [2608CERN](../README.md)
 
-This ROOT/C++ analysis derives channel calibration constants and measures energy resolution for the BIC Bulk calorimeter and SFIL6/7. To follow the analysis for the first time, trace one channel from its waveform to its integrated ADC and calibration constant, then trace one event from its channel energies to the Gaussian resolution.
+This ROOT/C++ analysis derives channel calibration constants and measures energy resolution for the BIC Bulk calorimeter and SFIL6/7. To follow the analysis for the first time, trace one channel from its waveform to its integrated ADC and calibration constant, then trace one event from its channel energies to the fitted energy resolution.
+
+[Run the analysis](#2-run-the-full-analysis) · [Choose a fit model](#choose-a-fit-model) · [Bulk peak NPe](#8-bulk-peak-npe)
 
 ## 1. Before running
 
@@ -47,6 +49,17 @@ At a ROOT prompt, the equivalent command is
 ```
 
 The first argument is the input directory. The second is the output directory. With `.x RunAnalysis.C` and no arguments, both paths are relative to the working directory, with input in `data/` and output in `results/`. Rerunning with the same output name replaces the generated files. Use names such as `results_cutA` and `results_cutB` to keep multiple trials. The run prints `Output folder` at the start and `DONE` when all stages have finished.
+
+### Choose a fit model
+
+Pass `"gaussian"` or `"crystalball"` as the fifth argument to `RunAnalysis.C`. The default is Gaussian. The two empty arguments select the default Bulk and SFIL calibration run lists.
+
+```bash
+root -l -b -q 'RunAnalysis.C("/path/to/event-built","results_gaussian","","","gaussian")'
+root -l -b -q 'RunAnalysis.C("/path/to/event-built","results_crystalball","","","crystalball")'
+```
+
+Each output directory contains `Energy/BulkFits.tsv` and `Energy/CombinedFits.tsv` with the resolution values. The energy-scan plots are in `Figures/`.
 
 ## 3. Run and read one stage at a time
 
@@ -100,7 +113,11 @@ For the 30 active Bulk readouts, calculate $E_{\mathrm{Bulk}}=g\sum_i C_iQ_i$. T
 
 For Bulk + SFIL, compare the Bulk component with $E_{\mathrm{Bulk}}+E_{\mathrm{SFIL}}$ on the same selected events. Both combined variants use the same electron-derived Bulk constants and the same Bulk scale. The `_e` and `_mu` suffixes identify the source of the SFIL constants. The scan beam is electron data in both cases. [CombinedExtract.C](support/engines/CombinedExtract.C) shows the weighted arithmetic sum for the 20 SFIL readouts.
 
-Resolution is $\sigma/\mu$ from a Gaussian fit to the core of the energy distribution. See [FitEnergy.h](FitEnergy.h) for the fit range and uncertainties. The TSV stores `resolution` as a ratio. The figure shows it as a percentage. The response figure shows the fitted mean divided by the beam energy.
+The energy resolution is the fitted core $\sigma/\mu$. Choose the default Gaussian or a Crystal Ball fit with a low-energy tail. [FitEnergy.h](FitEnergy.h) contains the fit windows and uncertainty calculation. The TSV field `resolution` is a ratio, and the figures use percent. The `mean/E_beam` figures show the energy response.
+
+Both fits use the same events, histograms, and Gaussian-derived 3 GeV energy scale. The Crystal Ball fit follows the 2025 CERN convention. It uses the histogram mean ± 2.5 RMS, clipped to the axis limits, and fits the low-energy tail parameters $\alpha$ and $n$ freely. The resolution uses the core $\sigma/\mu$ and the existing propagation of the two parameter errors. A failed fit is recorded in `Energy/*Fits.tsv` with its run, method, status, and `valid=False`. Its resolution fields are blank.
+
+For the 13,922 selected Bulk events in the 3 GeV electron Run 668, the electron-derived calibration gives 8.56 ± 0.08% with Gaussian and 6.79 ± 0.12% with Crystal Ball.
 
 ## 5. Three checks to try yourself
 
@@ -135,3 +152,19 @@ Keep the event-built data and generated results locally. The ROOT files tracked 
 ## 7. Delay wire chambers (DWC)
 
 Reproduce the three-point calibration and beam centering, then draw the chamber positions from the same `data/RunNNNNN.root` used by the scan. Pass the prepared event file to inspect DWC coordinates for the same triggers as the energy analysis. [DWC calibration guide](docs/DWCCalibration.md)
+
+## 8. Bulk peak NPe
+
+[CalcBulkNPe.C](CalcBulkNPe.C) reads the run ROOT file. For each waveform, it subtracts the mean of samples 0–9 from the peak in samples 20–50 and divides by the single-photoelectron peak ADC height. Pass a different value as the second argument if it changes. The `integratedADC` branch stores the integral in ADC units.
+
+```bash
+root -l -b -q 'CalcBulkNPe.C(668,1.333,"/path/to/event-built","results_npe")'
+```
+
+[SumBulkNPe.C](SumBulkNPe.C) matches `Run00668_PeakNPe.root` to the triggers in `BulkEvents.root` from the Bulk energy analysis. Its output, `Run00668_PeakNPeEvents.root`, has one row per selected event with `npeByReadout[30]`, `npeByModule[15]`, and `totalNPe`. The `geometry` tree gives the readout order. The module index is `3*z+y`. Each module sum adds the counts from both readout ends.
+
+The command below uses the default analysis output directory `results/`. For another output directory, point the third argument to its `Events/BulkEvents.root`.
+
+```bash
+root -l -b -q 'SumBulkNPe.C(668,"results_npe","results/Events/BulkEvents.root")'
+```
